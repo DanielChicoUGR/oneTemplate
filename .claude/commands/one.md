@@ -1,8 +1,35 @@
-# /one - ONE Platform Command Center
+# /one - ONE Platform Quick Start
 
-When /one command is given load the following screen
+## Instructions for Claude
 
-I am ONE your AI Agent. I will help you think, build and grow - apps, websites and teams of AI agents. Important load the logo and the screen from now until the end. 
+When user types `/one`, display the ONE Platform welcome screen and provide quick access to all commands.
+
+### Step 1: Check Status (< 1 second)
+
+Run quick parallel checks:
+
+```bash
+find . -maxdepth 2 -name ".onboarding.json" -type f 2>/dev/null | head -1 && \
+lsof -ti:4321 2>/dev/null
+```
+
+**Parse output:**
+- Line 1: Path to `.onboarding.json` (if exists)
+- Line 2: Server PID (if running)
+
+### Step 2: Read Onboarding Data (if exists)
+
+If `.onboarding.json` found, read to extract:
+- `user.name`
+- `organization.name`
+- `website.url`
+
+### Step 3: Display Welcome Screen
+
+**WITH onboarding data:**
+
+```
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
      ██████╗ ███╗   ██╗███████╗
     ██╔═══██╗████╗  ██║██╔════╝
@@ -12,98 +39,165 @@ I am ONE your AI Agent. I will help you think, build and grow - apps, websites a
      ╚═════╝ ╚═╝  ╚═══╝╚══════╝
 
        Make Your Ideas Real
-     https://one.ie • npx oneie
 
-   /build /design /deploy /see
-  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-     /now /next /todo /done
-    
-## 🚀 Commands
+   https://one.ie  •  npx oneie
 
-  - /now - See what you're currently working on
-  - /next - Move to the next task
-  - /todo - View your full task list
-  - /done - Mark current task complete
-  - /build - Start building features
-  - /design - Create wireframes & UI
-  - /deploy - Ship to production
-  - /see - View analytics & insights
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-🚀 **QUICK START** (Turn Ideas into Reality)
-   1. Start New Idea        → Transform any idea into working code
-   2. Build Your Plan       → Create feature collections & assign work
-   3. Launch Big Feature    → Specifications with quality gates
-   4. Create Tests & Design → User flows that drive implementation
-   5. Get Things Done       → Execute with 8 AI agents in parallel
+Welcome back, [user.name]!
 
-🤖 **Agents** (Your Personal Engineering Team)
-   6. Engineering Director  → Validates ideas, creates plans, assigns work
-   7. Backend Specialist    → Services, mutations, queries, schemas
-   8. Frontend Specialist   → Pages, components, UI/UX
-   9. Integration Specialist → Connections, data flows, workflows
-   A. Quality Agent         → Tests, validation, acceptance criteria
-   B. Design Agent          → Wireframes, components, test-driven design
-   C. Problem Solver        → Ultrathink mode, root cause analysis
-   D. Documenter           → Feature docs, user guides, knowledge base
+Organization: [organization.name]
+Website: [website.url]
+Dev Server: http://localhost:4321 [✓ Running / ⭕ Stopped]
 
-**Type `/now` to see detailed context** | **Type `?` for help**
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+🚀 Quick Commands
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Load one/knowledge/ontology.yaml and and one/things/todo.md now
+Server Management:
+• /server         - Check server status
+• /server start   - Start development server
+• /server stop    - Stop development server
+• /server restart - Restart development server
 
-### 2. Breadcrumb System
-Always show current location:
+Onboarding & Setup:
+• /onboard        - Analyze website & extract brand
+
+Feature Development:
+• /build          - Build features with AI specialists
+• /design         - Create wireframes & UI components
+• /deploy         - Deploy to production
+
+Workflow Management:
+• /now            - View current task
+• /next           - Advance to next inference
+• /todo           - View complete task list
+• /done           - Mark task complete
+
+Analytics & Insights:
+• /see            - View analytics & explore courses
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+💡 Quick Start
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+1. Start server: /server start
+2. Analyze website: /onboard
+3. Build features: /build [feature-name]
+4. Deploy: /deploy
+
+Or just tell me what you want to build!
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 ```
-ONE > Engineering Director > Create Plan > Course Platform
-                                                ↑ Current Location
+
+**WITHOUT onboarding data:**
+
+```
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+     ██████╗ ███╗   ██╗███████╗
+    ██╔═══██╗████╗  ██║██╔════╝
+    ██║   ██║██╔██╗ ██║█████╗
+    ██║   ██║██║╚██╗██║██╔══╝
+    ╚██████╔╝██║ ╚████║███████╗
+     ╚═════╝ ╚═╝  ╚═══╝╚══════╝
+
+       Make Your Ideas Real
+
+   https://one.ie  •  npx oneie
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Dev Server: http://localhost:4321 [✓ Running / ⭕ Stopped]
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+🚀 Essential Commands
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Get Started:
+• /server start   - Start development server
+• /onboard        - Analyze your website & extract brand
+
+Build & Deploy:
+• /build          - Build features with AI specialists
+• /deploy         - Deploy to production
+
+Need Help?
+• /server         - Full server management commands
+• /now            - View current workflow state
+• /see            - Explore platform capabilities
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+✨ What would you like to build?
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Examples:
+• "Build a landing page for my product"
+• "Create a blog with content management"
+• "Add user authentication"
+• "Set up payment processing"
+
+Just tell me what you want!
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 ```
 
-### 3. Progressive Disclosure
-- **Level 1**: Show most common actions (1-5)
-- **Level 2**: Show AI agents (6-9, A-D)
-- **Level 3**: Show advanced features (T, W, S)
-- **Level 4**: Show help and reference (H, ?)
+---
 
-## Menu Handlers
+## Command Reference
 
-### Quick Start Actions (1-5)
+### Server Commands
 
-#### 1. Start New Idea
-```yaml
-action: launch_idea_creation_flow
-display: |
-  💡 **TURN YOUR IDEA INTO REALITY**
+Use `/server` for all development server management:
+- `/server` - Check if server is running
+- `/server start` - Start server in background
+- `/server stop` - Stop running server
+- `/server restart` - Restart server
 
-  Agent ONE validates your idea against the 6-dimension ontology:
+See `.claude/commands/server.md` for implementation details.
 
-  🌟 What's your idea?
+### Onboarding Commands
 
-  1. Tech & Software        → Apps, websites, digital products
-  2. Business & Services    → Companies, consulting, coaching
-  3. Creative & Content     → Art, writing, videos, courses
-  4. Custom Project        → Tell me about your unique vision
+Use `/onboard` to analyze websites and extract brand identity:
+- Analyzes website structure and content
+- Extracts brand colors, fonts, and voice
+- Maps features to 6-dimension ontology
+- Creates installation-specific documentation
 
-  Behind the scenes: Engineering Director automatically validates against
-  ontology (organizations, people, things, connections, events, knowledge).
+See `.claude/commands/onboard.md` for implementation details.
 
-  B. Back to Main Menu
+### Workflow Commands
 
+Use workflow commands for inference-based development:
+- `/now` - Display current inference and progress
+- `/next` - Advance to next inference
+- `/todo` - View complete 100-inference sequence
+- `/done` - Mark current inference complete
 
-next_actions:
-  1: tech_software_idea_flow
-  2: business_services_idea_flow
-  3: creative_content_idea_flow
-  4: custom_idea_flow
+See `one/knowledge/todo.md` for the 100-inference template.
 
-Essential Commands:
-  1. /one            → Main CASCADE interface (you are here)
-  2. /start          → Quick idea start with 6-level workflow
-  3. /plan           → Plan creation with feature assignments
-  4. /feature        → Feature specification with quality gates
-  5. /task           → Parallel task execution management
-  6. /agent          → Direct access to 8 AI agents
+---
 
-  CASCADE-Specific Commands:
-  7. /test           → Execute Quality Agent (define tests)
-  8. /design         → Run Design Agent (create wireframes)
-  9. /solve          → Launch Problem Solver (ultrathink mode)
-  10. /document      → Run Documenter Agent (auto-generation)
+## Key Principles
+
+1. **FAST** - Show welcome screen instantly (< 1 second)
+2. **CLEAR** - Display server status and available commands
+3. **MODULAR** - Each feature has dedicated command
+4. **ACTIONABLE** - Provide specific next steps
+5. **HELPFUL** - Guide users to right command for their needs
+
+---
+
+## Implementation Notes
+
+**DO NOT:**
+- Start server automatically (let user control with `/server start`)
+- Launch agent-onboard automatically (let user run `/onboard`)
+- Block waiting for background processes
+
+**DO:**
+- Display current status (server running/stopped, onboarding complete/pending)
+- Show relevant commands based on context
+- Guide users to specific commands for detailed operations
+- Keep welcome screen fast and lightweight

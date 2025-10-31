@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Architecture Overview
 
-**ONE Platform** is an AI-native platform built on a **6-dimension ontology** that models reality through: Groups, People, Things, Connections, Events, and Knowledge. The architecture separates concerns into three distinct layers:
+**ONE Platform** is a multi-tenant AI-native platform built on a **6-dimension ontology** that models reality through: Groups, People, Things, Connections, Events, and Knowledge. The architecture separates concerns into three distinct layers:
 
 ```
 Web (Astro + React) → Backend (Convex) → 6-Dimension Ontology
@@ -24,13 +24,11 @@ Web (Astro + React) → Backend (Convex) → 6-Dimension Ontology
 ### Why Inference-Based Planning?
 
 Traditional planning uses time estimates ("Day 1-3", "Week 2"), which are:
-
 - Inaccurate (time varies wildly)
 - Context-heavy (requires re-planning)
 - Sequential (blocks parallel work)
 
 Inference-based planning uses **sequence positions** ("Infer 1-100"), which are:
-
 - Precise (each inference is a concrete step)
 - Context-light (< 3000 tokens per inference)
 - Parallel-friendly (inferences can run concurrently when dependencies allow)
@@ -83,20 +81,17 @@ Infer 91-100:  Deployment & Documentation (production, guides)
 ```
 
 **Workflow Commands:**
-
 - `/now` - Display current inference and what you're working on
 - `/next` - Advance to next inference and load context
 - `/todo` - View complete task list (100-inference sequence)
 - `/done` - Mark current inference complete and advance
 
 **Creation Commands:**
-
 - `/build` - Build features with AI specialists
 - `/design` - Create wireframes & UI components
 - `/deploy` - Ship to production
 
 **Insight Commands:**
-
 - `/see` - View analytics, refine vision, explore courses
 
 ### Benefits
@@ -200,6 +195,87 @@ events → groupId: Id<"groups">
 knowledge → groupId: Id<"groups">
 ```
 
+## Installation Folders
+
+**NEW:** Each ONE installation can have a top-level folder for organization-specific customization.
+
+### Architecture
+
+```
+/
+├── one/                    # Global templates (everyone uses these)
+│   └── knowledge/
+│       └── ontology.md     # Universal 6-dimension ontology
+├── <installation-name>/    # Customer-specific overrides
+│   ├── knowledge/
+│   │   ├── brand-guide.md  # Custom branding only
+│   │   ├── features.md     # Organization features
+│   │   └── rules.md        # Org-specific rules
+│   └── groups/             # Hierarchical group docs
+├── web/
+├── backend/
+└── .claude/
+```
+
+### What Goes Where
+
+**Global (everyone uses):**
+- `/one/knowledge/ontology.md` - Universal 6-dimension ontology
+- `/one/knowledge/architecture.md` - Platform architecture
+- All `/one/*` documentation
+
+**Installation-specific (per organization):**
+- Brand identity (colors, logos, fonts, tone)
+- Organization features and capabilities
+- Group-specific documentation
+- Custom business rules
+
+### Key Principle
+
+**Data isolation happens via `groupId` in the database, NOT via schema customization.**
+
+The 6-dimension ontology is universal and flexible enough for all use cases.
+
+### Initialize Installation
+
+```bash
+npx oneie init
+# Prompts for organization name and installation identifier
+# Creates folder structure and updates .env.local
+```
+
+### Usage
+
+**Add installation-specific branding:**
+```bash
+mkdir -p /acme/knowledge
+echo "# Acme Brand Guide" > /acme/knowledge/brand-guide.md
+```
+
+**Document organization features:**
+```bash
+echo "# Acme Features" > /acme/knowledge/features.md
+```
+
+**Add group-specific docs:**
+```bash
+mkdir -p /acme/groups/engineering
+echo "# Engineering Practices" > /acme/groups/engineering/practices.md
+```
+
+### Important Distinctions
+
+- **Installation folder** = Filesystem customization for branding and features
+- **Database groups** = Runtime data isolation per group (via `groupId`)
+- One installation can serve many database groups
+- **ONE ontology** = Universal schema shared by all installations
+
+### Security
+
+- Never store secrets in installation folders
+- Use `.env.local` for sensitive configuration
+- Installation folders excluded from git by default
+
 ## Development Commands
 
 ### Frontend Development
@@ -292,14 +368,13 @@ bun test --watch
 ## Root Directory File Policy
 
 **CRITICAL:** Only these markdown files belong in the root directory:
-
 - **README.md** - Platform overview and quick start
 - **LICENSE.md** - Legal terms and conditions
+- **SECURITY.md** - Security policy and vulnerability reporting
 - **CLAUDE.md** - Claude Code instructions (this file)
 - **AGENTS.md** - AI agent coordination and rules
 
 All other documentation belongs in the `one/` directory following the 6-dimension ontology:
-
 - **one/events/** - Deployment plans, release notes, test results, agent summaries
 - **one/knowledge/** - Architecture, patterns, rules, guides
 - **one/connections/** - Protocols, workflows, integrations
@@ -312,7 +387,7 @@ All other documentation belongs in the `one/` directory following the 6-dimensio
 
 ```
 ONE/
-├── frontend/                    # Main Astro application
+├── web/                         # Main Astro application
 │   ├── src/
 │   │   ├── pages/              # File-based routing
 │   │   ├── components/         # React components + shadcn/ui
@@ -336,10 +411,14 @@ ONE/
 │   ├── things/                 # Architecture, specifications
 │   ├── events/                 # Event specifications, deployment history
 │   ├── knowledge/              # RAG, AI, implementation
-│   └── people/                 # Roles, groups, governance
+│   └── people/                 # Roles, governance, organization
+│
+├── .claude/                     # Claude Code configuration
+│   ├── agents/                 # AI agent definitions (agent-ops, etc.)
+│   └── commands/               # Slash commands (/release, etc.)
 │
 └── apps/                        # Example applications
-    ├── oneie/                  # Main example app
+    ├── one/                    # Assembly repository (synced from root)
     ├── eliza/                  # ElizaOS integration
     └── stack/                  # Stack Auth example
 ```
@@ -350,11 +429,12 @@ Before implementing ANY feature, follow this workflow defined in `one/connection
 
 ### Phase 1: UNDERSTAND
 
-1. Read `one/knowledge/ontology.md` (understand the 6 dimensions)
-2. Read `frontend/AGENTS.md` (Convex patterns and quick reference)
-3. Read `one/knowledge/rules.md` (golden rules for AI agents)
-4. Identify feature category (entity, relationship, action, query)
-5. Find similar patterns in existing code
+1. Read `/one/knowledge/ontology.md` (universal 6-dimension ontology)
+2. Read `web/AGENTS.md` (Convex patterns and quick reference)
+3. Read `/one/knowledge/rules.md` (golden rules for AI agents)
+4. Check installation folder for branding: `/<installation>/knowledge/brand-guide.md` (if exists)
+5. Identify feature category (entity, relationship, action, query)
+6. Find similar patterns in existing code
 
 ### Phase 2: MAP TO ONTOLOGY
 
@@ -364,6 +444,7 @@ Before implementing ANY feature, follow this workflow defined in `one/connection
 4. Identify **connections** (how do they relate?)
 5. Identify **events** (what actions need logging?)
 6. Identify **knowledge** (what needs to be learned/searched?)
+7. Check if group has specific docs in `/<installation-name>/groups/<group-slug>/`
 
 ### Phase 3: DESIGN SERVICES
 
@@ -391,7 +472,10 @@ Before implementing ANY feature, follow this workflow defined in `one/connection
 
 1. Write unit tests for services
 2. Write integration tests for full flows
-3. Update documentation in `one/` directory
+3. Update documentation:
+   - **Platform-wide features:** Add to `/one/<dimension>/`
+   - **Organization features:** Add to `/<installation-name>/knowledge/features.md`
+   - **Group-specific practices:** Add to `/<installation-name>/groups/<group-slug>/`
 4. Run type checking (`bunx astro check`)
 
 ## Key Patterns and Best Practices
@@ -465,15 +549,13 @@ import { v } from "convex/values";
 export const createOrganization = mutation({
   args: {
     name: v.string(),
-    plan: v.optional(
-      v.union(v.literal("starter"), v.literal("pro"), v.literal("enterprise"))
-    ),
+    plan: v.optional(v.union(v.literal("starter"), v.literal("pro"), v.literal("enterprise"))),
   },
   handler: async (ctx, args) => {
     const groupId = await ctx.db.insert("groups", {
       name: args.name,
       type: "organization",
-      parentGroupId: undefined, // Top-level group
+      parentGroupId: undefined,  // Top-level group
       properties: {
         plan: args.plan || "starter",
       },
@@ -507,7 +589,7 @@ export const createSubGroup = mutation({
     const groupId = await ctx.db.insert("groups", {
       name: args.name,
       type: args.type,
-      parentGroupId: args.parentGroupId, // Link to parent
+      parentGroupId: args.parentGroupId,  // Link to parent
       properties: {},
       status: "active",
       createdAt: Date.now(),
@@ -605,6 +687,21 @@ const entities = await convex.query(api.queries.entities.list, {
 
 ### Environment Variables
 
+**Root (.env) - CRITICAL FOR DEPLOYMENTS:**
+
+```bash
+# Cloudflare Global API Key - FULL ACCESS to Cloudflare API
+# This provides complete programmatic access for automated deployments
+CLOUDFLARE_GLOBAL_API_KEY=your-cloudflare-global-api-key
+CLOUDFLARE_ACCOUNT_ID=your-cloudflare-account-id
+CLOUDFLARE_EMAIL=your-cloudflare-email
+
+# Alternative: Cloudflare API Token (scoped access)
+CLOUDFLARE_API_TOKEN=your-cloudflare-api-token
+```
+
+**IMPORTANT:** The `CLOUDFLARE_GLOBAL_API_KEY` in `.env` provides **FULL ACCESS** to the Cloudflare API. This enables automated deployments via `./scripts/cloudflare-deploy.sh` and the `/release` command without manual intervention. Keep this key secure and never commit `.env` to version control.
+
 **Web (.env.local):**
 
 ```bash
@@ -674,11 +771,16 @@ Verify `react-dom/server.edge` alias is set in `astro.config.mjs` under `vite.re
 
 **For ANY feature implementation, read in this order:**
 
-1. **`one/knowledge/ontology.md`** - Complete 6-dimension ontology specification (Version 1.0.0)
-2. **`frontend/AGENTS.md`** - Quick reference for Convex patterns
-3. **`one/knowledge/rules.md`** - Golden rules for AI development
-4. **`one/connections/workflow.md`** - 6-phase development workflow
-5. **`one/connections/patterns.md`** - Proven code patterns to replicate
+1. **`/one/knowledge/ontology.md`** - Universal 6-dimension ontology specification (Version 1.0.0)
+2. **`web/AGENTS.md`** - Quick reference for Convex patterns
+3. **`/one/knowledge/rules.md`** - Golden rules for AI development
+4. **`/one/connections/workflow.md`** - 6-phase development workflow
+5. **`/one/connections/patterns.md`** - Proven code patterns to replicate
+6. **Check installation folder** (if `INSTALLATION_NAME` is set):
+   - `/<installation-name>/knowledge/brand-guide.md` (custom branding)
+   - `/<installation-name>/knowledge/features.md` (organization features)
+   - `/<installation-name>/knowledge/rules.md` (org-specific rules)
+   - `/<installation-name>/groups/<group-slug>/` (group-specific docs)
 
 **For specific feature types:**
 
@@ -705,15 +807,58 @@ The `one/` directory contains **41 documentation files** organized in **8 layers
 
 ## Deployment
 
-### Web (Cloudflare Pages)
+### Automated Release (v3.0.0+)
+
+**Use `/release` command for complete deployment:**
+
+```bash
+# Patch release (bug fixes)
+/release patch
+
+# Minor release (new features)
+/release minor
+
+# Major release (breaking changes)
+/release major
+
+# Sync files without version bump
+/release sync
+```
+
+**The release process automatically:**
+1. Bumps version in `cli/package.json`
+2. Syncs 518+ files from root to `cli/` and `apps/one/`:
+   - `/one/*` → `cli/one/` and `apps/one/one/`
+   - `/.claude/*` → `cli/.claude/` and `apps/one/one/.claude/`
+   - `/web/*` → `apps/one/web/` (git subtree)
+   - `CLAUDE.md`, `README.md`, `LICENSE.md`, `SECURITY.md` → all targets
+   - `web/AGENTS.md` → `apps/one/one/AGENTS.md`
+3. Commits and pushes to:
+   - `github.com/one-ie/cli`
+   - `github.com/one-ie/web`
+   - `github.com/one-ie/one` (apps/one assembly repo)
+4. Publishes to npm: `oneie@<version>`
+5. Builds and deploys web to Cloudflare Pages
+
+**Live URLs:**
+- npm: https://www.npmjs.com/package/oneie
+- Web: https://web.one.ie
+- CLI: https://github.com/one-ie/cli
+- One: https://github.com/one-ie/one
+
+See `.claude/commands/release.md` and `.claude/agents/agent-ops.md` for details.
+
+### Manual Deployment
+
+**Web (Cloudflare Pages):**
 
 ```bash
 cd web/
 bun run build
-wrangler pages deploy dist --project-name=one-platform
+wrangler pages deploy dist --project-name=web
 ```
 
-### Backend (Convex Cloud)
+**Backend (Convex Cloud):**
 
 ```bash
 cd backend/
@@ -740,10 +885,11 @@ Everything else is just data. This ontology scales from friend circles (2 people
 For questions about:
 
 - **6-Dimension Ontology**: Read `one/knowledge/ontology.md` (Version 1.0.0 - complete specification)
-- **Convex patterns**: Read `frontend/AGENTS.md`
+- **Convex patterns**: Read `web/AGENTS.md`
 - **Architecture**: Read `one/knowledge/architecture.md`
 - **Workflows**: Read `one/connections/workflow.md`
 - **Best practices**: Read `one/knowledge/rules.md`
+- **Release process**: Read `.claude/commands/release.md` and `.claude/agents/agent-ops.md`
 - **Migration from 4-table**: Read `one/things/plans/ontology-6-dimensions.md`
 
 ---

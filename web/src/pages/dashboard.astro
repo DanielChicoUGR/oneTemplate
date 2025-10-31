@@ -1,0 +1,22 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { server } from '../actions/index.ts';
+const creditsResp = await server.getCredits();
+const credits = creditsResp?.credits ?? 0;
+---
+<Layout title="Dashboard">
+	<section class="container mx-auto px-4 py-12">
+		<h1 class="text-3xl font-bold mb-6">Tus créditos: {credits}</h1>
+		<form class="flex flex-col gap-4 max-w-xl" method="post" action="/actions/handleColorize">
+			<label class="block">
+				<span class="text-sm font-medium">URL de la imagen (blanco y negro)</span>
+				<input name="fileUrl" type="url" required class="mt-1 w-full border rounded px-3 py-2" placeholder="https://..." />
+			</label>
+			<button class="bg-black text-white px-4 py-2 rounded w-fit">Colorear</button>
+		</form>
+		{Astro.request.method === 'POST' && Astro.response.status === 200 && (
+			<p class="mt-6 text-green-600">Solicitud enviada.</p>
+		)}
+	</section>
+</Layout>
+

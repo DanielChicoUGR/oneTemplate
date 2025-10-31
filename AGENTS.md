@@ -1,27 +1,12 @@
-ONE Ontology quick reference for coding agents. Concise, protocol-agnostic, and optimized for minimal context.
+# AGENTS.md
 
-## Root Directory File Policy
-
-**CRITICAL:** Only these markdown files belong in the root directory:
-- **README.md** - Platform overview and quick start
-- **LICENSE.md** - Legal terms and conditions
-- **CLAUDE.md** - Claude Code instructions (this file)
-- **AGENTS.md** - AI agent coordination and rules
-
-All other documentation belongs in the `one/` directory following the 6-dimension ontology:
-- **one/events/** - Deployment plans, release notes, test results, agent summaries
-- **one/knowledge/** - Architecture, patterns, rules, guides
-- **one/connections/** - Protocols, workflows, integrations
-- **one/things/** - Specifications, plans, agent definitions
-- **one/people/** - Roles, governance, organization
-
-**Why:** This keeps the root clean and scannable, while organizing all documentation by ontology dimensions.
+ONE Ontology quick reference for coding agents. Concise, protocol‑agnostic, and optimized for minimal context.
 
 ## Core Model (4 Tables)
 
 - `things` — entities you can point at (creator, organization, content, product, token, external_agent, mandate, payment, ui_preferences, etc.).
 - `connections` — stateful relationships between things (`owns`, `member_of`, `authored`, `holds_tokens`, plus consolidated types like `transacted`, `notified`, `referred`, `communicated`, `delegated`, `approved`, `fulfilled`).
-- `events` — time-stamped actions (entity/content/payment/comm/task/mandate families; use consolidated types with `metadata`).
+- `events` — time‑stamped actions (entity/content/payment/comm/task/mandate families; use consolidated types with `metadata`).
 - `knowledge` — labels and semantic chunks with vectors, linked via `thingKnowledge`.
 
 Golden rule: All features map to these four primitives. If they don’t, rethink the design.
@@ -33,7 +18,7 @@ type Thing = {
   _id: Id<'things'>;
   type: ThingType; // e.g. 'creator' | 'organization' | 'video' | 'token' | 'external_agent' | 'mandate' | 'payment' | 'ui_preferences'
   name: string;
-  properties: Record<string, any>; // Type-specific JSON (protocol details live here)
+  properties: Record<string, any>; // Type‑specific JSON (protocol details live here)
   status: 'active' | 'inactive' | 'draft' | 'published' | 'archived';
   createdAt: number;
   updatedAt: number;
@@ -105,12 +90,12 @@ type Event = {
 - Identity: store protocol name in `metadata.protocol` on events/connections and in `properties.protocol` on things.
 - AP2 mandates: a single `mandate` thing with `properties.mandateType: 'intent' | 'cart'` plus details.
 - Payments (X402/AP2/ACP): `payment` thing with `properties` (scheme/network/amount/status/txHash/etc.) and `payment_event` metadata echoing key fields.
-- Cross-agent/UI comms: `communication_event` and optional `communicated` connection; AG-UI messages live in event metadata.
+- Cross‑agent/UI comms: `communication_event` and optional `communicated` connection; AG‑UI messages live in event metadata.
 
 ## Validation Rules
 
-- Thing: valid `type`, non-empty `name`, matching `properties`, valid `status`, timestamps set.
-- Connection: both things exist; no self-links (unless justified); valid `relationshipType`; semantic sanity.
+- Thing: valid `type`, non‑empty `name`, matching `properties`, valid `status`, timestamps set.
+- Connection: both things exist; no self‑links (unless justified); valid `relationshipType`; semantic sanity.
 - Event: valid `type`, `timestamp` required; include `actorId`/`targetId` when applicable; metadata matches family.
 
 ## Query Snippets (Convex)
@@ -160,7 +145,7 @@ Indexes (typical):
 - Table: `knowledge` stores both taxonomy labels and semantic chunks. Chunks include `text`, `embedding`, `embeddingModel`, `embeddingDim`, `sourceThingId`, and `chunk` metadata.
 - Link: use `thingKnowledge` to associate knowledge with things; set `role` to `label` or `chunk_of`.
 - Embedder: implement an internal action `embedText` to call the vector provider; schedule from a mutation.
-- Strategy: on content creation/update (`content_changed`), enqueue chunking + embedding for affected fields; de-dupe via `metadata.hash`.
+- Strategy: on content creation/update (`content_changed`), enqueue chunking + embedding for affected fields; de‑dupe via `metadata.hash`.
 - Retrieval: vector search across `knowledge` filtered by org/creator/type; combine with labels and metadata for hybrid ranking.
 
 Example skeleton
@@ -197,8 +182,8 @@ await ctx.db.insert('events', { type: 'content_changed', actorId: userId, target
 ## Critical Rules for Agents
 
 - Always model with the 4 primitives; keep enums stable, push variance into `properties`/`metadata`/knowledge labels.
-- Use consolidated event/connection types; set `metadata.protocol` for protocol-specific actions.
-- Define and use indexes for any non-`_id` lookups.
+- Use consolidated event/connection types; set `metadata.protocol` for protocol‑specific actions.
+- Define and use indexes for any non‑`_id` lookups.
 - For emails: use internal actions; schedule via a mutation with `ctx.scheduler.runAfter(0, ...)`.
 - Validate inputs with `v` validators; prefer `.unique()` when expecting a single match.
 - After schema/index changes, regenerate types (`npx convex dev`).

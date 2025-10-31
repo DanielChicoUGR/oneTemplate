@@ -1,0 +1,26 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { getTierPrices } from '../lib/stripe';
+
+const prices = await getTierPrices();
+---
+<Layout title="Precios">
+	<section class="container mx-auto px-4 py-12">
+		<h1 class="text-3xl font-bold mb-6">Elige tu plan</h1>
+		<div class="grid md:grid-cols-3 gap-6">
+			{prices.map((p) => (
+				<div class="border rounded-lg p-6 flex flex-col gap-4">
+					<h2 class="text-xl font-semibold">{(p.product as any)?.name ?? 'Paquete'}</h2>
+					<p class="text-3xl font-bold">
+						{p.currency?.toUpperCase()} {(p.unit_amount ?? 0) / 100}
+					</p>
+					<form method="post" action="/actions/createCheckout">
+						<input type="hidden" name="priceId" value={p.id} />
+						<button class="bg-black text-white px-4 py-2 rounded">Comprar</button>
+					</form>
+				</div>
+			))}
+		</div>
+	</section>
+</Layout>
+

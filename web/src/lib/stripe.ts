@@ -1,3 +1,36 @@
+import Stripe from 'stripe';
+
+let stripeSingleton: Stripe | undefined;
+
+export function getStripe(): Stripe {
+	if (!stripeSingleton) {
+		const key = process.env.STRIPE_SECRET_KEY;
+		if (!key) throw new Error('STRIPE_SECRET_KEY is not set');
+		stripeSingleton = new Stripe(key, { apiVersion: '2024-06-20' });
+	}
+	return stripeSingleton;
+}
+
+export async function getTierPrices() {
+	const stripe = getStripe();
+	const ids = [
+		process.env.STRIPE_PRICE_STARTER_ID,
+		process.env.STRIPE_PRICE_PRO_ID,
+		process.env.STRIPE_PRICE_STUDIO_ID,
+	].filter(Boolean) as string[];
+	if (ids.length === 0) return [] as Stripe.Price[];
+	const prices = await Promise.all(ids.map((id) => stripe.prices.retrieve(id)));
+	return prices;
+}
+
+export function creditsForPriceId(priceId: string): number {
+	const mapping: Record<string, number> = {
+		[(process.env.STRIPE_PRICE_STARTER_ID || '')]: 20,
+		[(process.env.STRIPE_PRICE_PRO_ID || '')]: 60,
+		[(process.env.STRIPE_PRICE_STUDIO_ID || '')]: 150,
+	};
+	return mapping[priceId] || 0;
+}
 /**
  * Stripe Configuration and Utilities
  * Handles Stripe SDK initialization and common operations
